@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Events Tracker | Professional Event Management</title>
+    <meta name="description" content="Track cybersecurity conferences, tech meetups, and industry events. Smart filtering, content planning, and calendar integration.">
+    
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2d2d2d;
+            --accent: #00ff88;
+            --accent-hover: #00cc6a;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --text-muted: #666666;
+            --border: #404040;
+            --danger: #ff4757;
+            --warning: #ffa726;
+            --info: #42a5f5;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo::before {
+            content: "🛡️";
+            font-size: 1.2rem;
+        }
+
+        .search-container {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(0, 255, 136, 0.1);
+        }
+
+        .add-event-btn {
+            background: var(--accent);
+            color: var(--bg-primary);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .add-event-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 255, 136, 0.3);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+        }
+
+        /* Filters Panel */
+        .filters-panel {
+            background: var(--bg-secondary);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            height: fit-content;
+            position: sticky;
+            top: 120px;
+        }
+
+        .filter-section {
+            margin-bottom: 2rem;
+        }
+
+        .filter-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .filter-tab {
+            padding: 0.5rem 1rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-secondary);
+        }
+
+        .filter-tab.active {
+            background: var(--accent);
+            color: var(--bg-primary);
+            border-color: var(--accent);
+        }
+
+        .filter-tab:hover:not(.active) {
+            background: var(--border);
+            color: var(--text-primary);
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .view-btn {
+            flex: 1;
+            padding: 0.5rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .view-btn.active {
+            background: var(--accent);
+            color: var(--bg-primary);
+            border-color: var(--accent);
+        }
+
+        /* Main Content */
+        .main-content {
+            min-height: 600px;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .results-count {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .sort-dropdown {
+            padding: 0.5rem 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        /* Events Grid */
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .event-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .event-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px var(--shadow);
+        }
+
+        .event-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--info));
+        }
+
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .event-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+            line-height: 1.3;
+        }
+
+        .event-category {
+            background: var(--bg-tertiary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .event-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .event-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .event-meta-icon {
+            width: 16px;
+            height: 16px;
+            opacity: 0.7;
+        }
+
+        .event-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg-primary);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px var(--shadow);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlide 0.3s ease;
+        }
+
+        @keyframes modalSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: var(--text-primary);
+            background: var(--bg-tertiary);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(0, 255, 136, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        /* Calendar View */
+        .calendar-view {
+            display: none;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+        }
+
+        .calendar-view.active {
+            display: block;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--border);
+        }
+
+        .current-month {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state-title {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        /* Statistics */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent);
+            display: block;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 250px 1fr;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+
+            .filters-panel {
+                position: static;
+                order: 2;
+                margin-top: 1rem;
+            }
+
+            .main-content {
+                order: 1;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 1rem;
+            }
+
+            .search-container {
+                min-width: unset;
+            }
+
+            .events-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animation classes */
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Loading spinner */
+        .spinner {
+            border: 2px solid var(--border);
+            border-top: 2px solid var(--accent);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Tags */
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+            margin-top: 0.5rem;
+        }
+
+        .tag {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            border: 1px solid var(--border);
+        }
+
+        /* Success message */
+        .success-message {
+            background: var(--accent);
+            color: var(--bg-primary);
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .copyright {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <a href="#" class="logo">Cyber Events Tracker</a>
+            <div class="search-container">
+                <input type="text" class="search-box" placeholder="Search events, speakers, locations..." id="searchInput">
+            </div>
+            <button class="add-event-btn" onclick="openAddEventModal()">+ Add Event</button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Filters Panel -->
+        <aside class="filters-panel">
+            <div class="filter-section">
+                <div class="filter-title">View</div>
+                <div class="view-toggle">
+                    <button class="view-btn active" id="gridViewBtn" onclick="switchView('grid')">Grid</button>
+                    <button class="view-btn" id="calendarViewBtn" onclick="switchView('calendar')">Calendar</button>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">Categories</div>
+                <div class="filter-tabs" id="categoryFilters">
+                    <div class="filter-tab active" data-category="all">All</div>
+                    <div class="filter-tab" data-category="Cybersecurity">Cybersecurity</div>
+                    <div class="filter-tab" data-category="AI">AI</div>
+                    <div class="filter-tab" data-category="Automation">Automation</div>
+                    <div class="filter-tab" data-category="Privacy">Privacy</div>
+                    <div class="filter-tab" data-category="DFIR">DFIR</div>
+                    <div class="filter-tab" data-category="DevOps">DevOps</div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">Event Type</div>
+                <div class="filter-tabs" id="typeFilters">
+                    <div class="filter-tab active" data-type="all">All</div>
+                    <div class="filter-tab" data-type="Conference">Conference</div>
+                    <div class="filter-tab" data-type="Meetup">Meetup</div>
+                    <div class="filter-tab" data-type="Webinar">Webinar</div>
+                    <div class="filter-tab" data-type="Workshop">Workshop</div>
+                    <div class="filter-tab" data-type="CTF">CTF</div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">Format</div>
+                <div class="filter-tabs" id="formatFilters">
+                    <div class="filter-tab active" data-format="all">All</div>
+                    <div class="filter-tab" data-format="Virtual">Virtual</div>
+                    <div class="filter-tab" data-format="In-Person">In-Person</div>
+                    <div class="filter-tab" data-format="Hybrid">Hybrid</div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">Cost</div>
+                <div class="filter-tabs" id="costFilters">
+                    <div class="filter-tab active" data-cost="all">All</div>
+                    <div class="filter-tab" data-cost="Free">Free</div>
+                    <div class="filter-tab" data-cost="Paid">Paid</div>
+                    <div class="filter-tab" data-cost="Premium">Premium ($500+)</div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">Actions</div>
+                <button class="action-btn btn-secondary" onclick="exportEvents()" style="width: 100%; margin-bottom: 0.5rem;">Export Events</button>
+                <button class="action-btn btn-secondary" onclick="showStats()" style="width: 100%; margin-bottom: 0.5rem;">View Statistics</button>
+                <button class="action-btn btn-danger" onclick="clearAllFilters()" style="width: 100%;">Clear Filters</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-header">
+                <span class="results-count" id="resultsCount">Loading events...</span>
+                <select class="sort-dropdown" id="sortSelect" onchange="sortEvents()">
+                    <option value="date">Sort by Date</option>
+                    <option value="name">Sort by Name</option>
+                    <option value="category">Sort by Category</option>
+                    <option value="added">Sort by Added Date</option>
+                </select>
+            </div>
+
+            <!-- Grid View -->
+            <div class="events-grid" id="eventsGrid">
+                <!-- Events will be populated here -->
+            </div>
+
+            <!-- Calendar View -->
+            <div class="calendar-view" id="calendarView">
+                <div class="calendar-header">
+                    <h2 class="current-month" id="currentMonth">March 2026</h2>
+                    <div class="calendar-nav">
+                        <button class="nav-btn" onclick="previousMonth()">← Previous</button>
+                        <button class="nav-btn" onclick="nextMonth()">Next →</button>
+                    </div>
+                </div>
+                <div id="calendarGrid">
+                    <!-- Calendar will be populated here -->
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="empty-state-icon">📅</div>
+                <div class="empty-state-title">No events found</div>
+                <div>Try adjusting your filters or add a new event to get started.</div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Event Modal -->
+    <div class="modal-overlay" id="eventModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Add New Event</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="eventForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Event Name *</label>
+                            <input type="text" class="form-input" id="eventName" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Category *</label>
+                            <select class="form-select" id="eventCategory" required>
+                                <option value="">Select Category</option>
+                                <option value="Cybersecurity">Cybersecurity</option>
+                                <option value="AI">AI</option>
+                                <option value="Automation">Automation</option>
+                                <option value="Privacy">Privacy</option>
+                                <option value="DFIR">DFIR</option>
+                                <option value="DevOps">DevOps</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Event Type *</label>
+                            <select class="form-select" id="eventType" required>
+                                <option value="">Select Type</option>
+                                <option value="Conference">Conference</option>
+                                <option value="Meetup">Meetup</option>
+                                <option value="Webinar">Webinar</option>
+                                <option value="Workshop">Workshop</option>
+                                <option value="CTF">CTF</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Format *</label>
+                            <select class="form-select" id="eventFormat" required>
+                                <option value="">Select Format</option>
+                                <option value="Virtual">Virtual</option>
+                                <option value="In-Person">In-Person</option>
+                                <option value="Hybrid">Hybrid</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Start Date *</label>
+                            <input type="date" class="form-input" id="startDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">End Date</label>
+                            <input type="date" class="form-input" id="endDate">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Location</label>
+                            <input type="text" class="form-input" id="eventLocation" placeholder="City, Country or Virtual Platform">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Website URL</label>
+                            <input type="url" class="form-input" id="eventUrl" placeholder="https://...">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Cost</label>
+                            <select class="form-select" id="eventCost">
+                                <option value="Free">Free</option>
+                                <option value="Paid">Paid</option>
+                                <option value="Premium">Premium ($500+)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Registration Deadline</label>
+                            <input type="date" class="form-input" id="registrationDeadline">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-textarea" id="eventDescription" placeholder="Event description..."></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Content Status</label>
+                            <select class="form-select" id="contentStatus">
+                                <option value="Not Planned">Not Planned</option>
+                                <option value="Planned">Planned</option>
+                                <option value="Created">Created</option>
+                                <option value="Published">Published</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tags</label>
+                            <input type="text" class="form-input" id="eventTags" placeholder="tag1, tag2, tag3">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Content Ideas</label>
+                        <textarea class="form-textarea" id="contentIdeas" placeholder="Ideas for content creation..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-textarea" id="eventNotes" placeholder="Additional notes..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="action-btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="action-btn btn-primary" onclick="saveEvent()">Save Event</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Modal -->
+    <div class="modal-overlay" id="statsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Event Statistics</h2>
+                <button class="close-btn" onclick="closeStatsModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="stats-grid" id="statsGrid">
+                    <!-- Stats will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Copyright Footer -->
+    <footer class="copyright">
+        All rights reserved to Yaniv Radunsky
+    </footer>
+
+    <script>
+        // Global Variables
+        let events = [];
+        let filteredEvents = [];
+        let currentView = 'grid';
+        let editingEventId = null;
+        let currentDate = new Date();
+        let filters = {
+            category: 'all',
+            type: 'all',
+            format: 'all',
+            cost: 'all',
+            search: ''
+        };
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', function() {
+            loadEvents();
+            setupEventListeners();
+            renderEvents();
+            updateFiltersFromURL();
+        });
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            // Search functionality
+            document.getElementById('searchInput').addEventListener('input', function(e) {
+                filters.search = e.target.value.toLowerCase();
+                applyFilters();
+            });
+
+            // Filter tabs
+            setupFilterTabs();
+
+            // Form validation
+            setupFormValidation();
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeModal();
+                    closeStatsModal();
+                }
+                if (e.ctrlKey || e.metaKey) {
+                    if (e.key === 'n') {
+                        e.preventDefault();
+                        openAddEventModal();
+                    }
+                    if (e.key === 'f') {
+                        e.preventDefault();
+                        document.getElementById('searchInput').focus();
+                    }
+                }
+            });
+
+            // Click outside modal to close
+            document.getElementById('eventModal').addEventListener('click', function(e) {
+                if (e.target === this) closeModal();
+            });
+            
+            document.getElementById('statsModal').addEventListener('click', function(e) {
+                if (e.target === this) closeStatsModal();
+            });
+        }
+
+        // Setup Filter Tabs
+        function setupFilterTabs() {
+            const filterSections = ['category', 'type', 'format', 'cost'];
+            
+            filterSections.forEach(section => {
+                const container = document.getElementById(section + 'Filters');
+                const tabs = container.querySelectorAll('.filter-tab');
+                
+                tabs.forEach(tab => {
+                    tab.addEventListener('click', function() {
+                        // Remove active from siblings
+                        tabs.forEach(t => t.classList.remove('active'));
+                        // Add active to clicked tab
+                        this.classList.add('active');
+                        
+                        // Update filter
+                        const value = this.getAttribute('data-' + section);
+                        filters[section] = value;
+                        applyFilters();
+                    });
+                });
+            });
+        }
+
+        // Load Events from localStorage
+        function loadEvents() {
+            try {
+                const stored = localStorage.getItem('cyberEvents');
+                if (stored) {
+                    events = JSON.parse(stored);
+                } else {
+                    // Load sample data if no stored events
+                    loadSampleData();
+                }
+                filteredEvents = [...events];
+            } catch (error) {
+                console.error('Error loading events:', error);
+                events = [];
+                filteredEvents = [];
+                loadSampleData();
+            }
+        }
+
+        // Load Sample Data
+        function loadSampleData() {
+            const sampleEvents = [
+                {
+                    id: generateId(),
+                    name: "BSides Las Vegas 2026",
+                    category: "Cybersecurity",
+                    type: "Conference",
+                    format: "In-Person",
+                    startDate: "2026-08-07",
+                    endDate: "2026-08-08",
+                    location: "Las Vegas, NV",
+                    url: "https://www.bsideslv.org/",
+                    cost: "Free",
+                    costAmount: 0,
+                    registrationDeadline: "2026-07-01",
+                    description: "BSides Las Vegas is an annual security conference hosted in Las Vegas. It's a platform for security professionals to share knowledge and network.",
+                    contentStatus: "Planned",
+                    contentIdeas: "Interview speakers about the latest in threat hunting and incident response",
+                    socialPlatforms: ["LinkedIn", "Twitter"],
+                    tags: ["Security", "Networking", "DFIR"],
+                    isBookmarked: true,
+                    dateAdded: new Date().toISOString().split('T')[0],
+                    notes: "Great networking opportunity with local DFIR teams"
+                },
+                {
+                    id: generateId(),
+                    name: "AI Security Summit 2026",
+                    category: "AI",
+                    type: "Conference",
+                    format: "Virtual",
+                    startDate: "2026-04-15",
+                    endDate: "2026-04-16",
+                    location: "Virtual Event",
+                    url: "https://aisecuritysummit.com/",
+                    cost: "Paid",
+                    costAmount: 299,
+                    registrationDeadline: "2026-04-01",
+                    description: "Leading conference focused on AI security, prompt injection, and ML model security.",
+                    contentStatus: "Not Planned",
+                    contentIdeas: "Deep dive into LLM security vulnerabilities",
+                    socialPlatforms: ["LinkedIn", "YouTube"],
+                    tags: ["AI", "Machine Learning", "Security"],
+                    isBookmarked: false,
+                    dateAdded: new Date().toISOString().split('T')[0],
+                    notes: ""
+                },
+                {
+                    id: generateId(),
+                    name: "n8n Community Meetup",
+                    category: "Automation",
+                    type: "Meetup",
+                    format: "Hybrid",
+                    startDate: "2026-03-20",
+                    endDate: "2026-03-20",
+                    location: "Tel Aviv, Israel",
+                    url: "https://community.n8n.io/",
+                    cost: "Free",
+                    costAmount: 0,
+                    registrationDeadline: "2026-03-18",
+                    description: "Monthly meetup for n8n automation enthusiasts. Sharing workflows and best practices.",
+                    contentStatus: "Created",
+                    contentIdeas: "Live workflow building session",
+                    socialPlatforms: ["Twitter", "LinkedIn"],
+                    tags: ["Automation", "Workflows", "Community"],
+                    isBookmarked: true,
+                    dateAdded: new Date().toISOString().split('T')[0],
+                    notes: "Local event - great for networking"
+                }
+            ];
+            
+            events = sampleEvents;
+            saveEvents();
+        }
+
+        // Save Events to localStorage
+        function saveEvents() {
+            try {
+                localStorage.setItem('cyberEvents', JSON.stringify(events));
+            } catch (error) {
+                console.error('Error saving events:', error);
+                alert('Error saving events. Storage might be full.');
+            }
+        }
+
+        // Generate unique ID
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        // Apply Filters
+        function applyFilters() {
+            filteredEvents = events.filter(event => {
+                // Category filter
+                if (filters.category !== 'all' && event.category !== filters.category) {
+                    return false;
+                }
+                
+                // Type filter
+                if (filters.type !== 'all' && event.type !== filters.type) {
+                    return false;
+                }
+                
+                // Format filter
+                if (filters.format !== 'all' && event.format !== filters.format) {
+                    return false;
+                }
+                
+                // Cost filter
+                if (filters.cost !== 'all' && event.cost !== filters.cost) {
+                    return false;
+                }
+                
+                // Search filter
+                if (filters.search && filters.search.length > 0) {
+                    const searchLower = filters.search.toLowerCase();
+                    const searchFields = [
+                        event.name,
+                        event.description,
+                        event.location,
+                        event.tags?.join(' ') || ''
+                    ].join(' ').toLowerCase();
+                    
+                    if (!searchFields.includes(searchLower)) {
+                        return false;
+                    }
+                }
+                
+                return true;
+            });
+            
+            renderEvents();
+        }
+
+        // Render Events
+        function renderEvents() {
+            const grid = document.getElementById('eventsGrid');
+            const resultsCount = document.getElementById('resultsCount');
+            const emptyState = document.getElementById('emptyState');
+            
+            // Update results count
+            resultsCount.textContent = `${filteredEvents.length} event${filteredEvents.length !== 1 ? 's' : ''} found`;
+            
+            if (filteredEvents.length === 0) {
+                grid.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            grid.style.display = 'grid';
+            emptyState.style.display = 'none';
+            
+            // Sort events
+            sortEvents();
+            
+            // Render event cards
+            grid.innerHTML = filteredEvents.map(event => createEventCard(event)).join('');
+            
+            // Add fade-in animation
+            grid.classList.add('fade-in');
+            setTimeout(() => grid.classList.remove('fade-in'), 300);
+        }
+
+        // Create Event Card HTML
+        function createEventCard(event) {
+            const startDate = new Date(event.startDate);
+            const isUpcoming = startDate > new Date();
+            const daysDiff = Math.ceil((startDate - new Date()) / (1000 * 60 * 60 * 24));
+            
+            const formatDate = (dateStr) => {
+                if (!dateStr) return '';
+                const date = new Date(dateStr);
+                return date.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric', 
+                    year: 'numeric' 
+                });
+            };
+            
+            const tags = event.tags ? event.tags.slice(0, 3).map(tag => 
+                `<span class="tag">${tag}</span>`
+            ).join('') : '';
+            
+            const contentStatusColor = {
+                'Not Planned': '#666666',
+                'Planned': '#ffa726',
+                'Created': '#42a5f5',
+                'Published': '#00ff88'
+            };
+
+            return `
+                <div class="event-card" data-id="${event.id}">
+                    <div class="event-header">
+                        <div>
+                            <h3 class="event-title">${event.name}</h3>
+                            ${isUpcoming ? `<div style="font-size: 0.8rem; color: var(--accent); font-weight: 500;">
+                                ${daysDiff > 0 ? `${daysDiff} days to go` : 'Today!'}
+                            </div>` : ''}
+                        </div>
+                        <span class="event-category">${event.category}</span>
+                    </div>
+                    
+                    <div class="event-meta">
+                        <div class="event-meta-item">
+                            <span class="event-meta-icon">📅</span>
+                            ${formatDate(event.startDate)}${event.endDate && event.endDate !== event.startDate ? ` - ${formatDate(event.endDate)}` : ''}
+                        </div>
+                        <div class="event-meta-item">
+                            <span class="event-meta-icon">🎯</span>
+                            ${event.type} • ${event.format}
+                        </div>
+                        ${event.location ? `
+                        <div class="event-meta-item">
+                            <span class="event-meta-icon">📍</span>
+                            ${event.location}
+                        </div>` : ''}
+                        <div class="event-meta-item">
+                            <span class="event-meta-icon">💰</span>
+                            ${event.cost}
+                        </div>
+                        <div class="event-meta-item">
+                            <span class="event-meta-icon">📝</span>
+                            <span style="color: ${contentStatusColor[event.contentStatus]}">${event.contentStatus}</span>
+                        </div>
+                    </div>
+                    
+                    ${event.description ? `<p class="event-description">${event.description}</p>` : ''}
+                    
+                    ${tags ? `<div class="tags-container">${tags}</div>` : ''}
+                    
+                    <div class="event-actions">
+                        <button class="action-btn btn-primary" onclick="editEvent('${event.id}')">Edit</button>
+                        ${event.url ? `<button class="action-btn btn-secondary" onclick="window.open('${event.url}', '_blank')">Visit</button>` : ''}
+                        <button class="action-btn btn-danger" onclick="deleteEvent('${event.id}')">Delete</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Sort Events
+        function sortEvents() {
+            const sortBy = document.getElementById('sortSelect').value;
+            
+            filteredEvents.sort((a, b) => {
+                switch (sortBy) {
+                    case 'name':
+                        return a.name.localeCompare(b.name);
+                    case 'category':
+                        return a.category.localeCompare(b.category);
+                    case 'added':
+                        return new Date(b.dateAdded) - new Date(a.dateAdded);
+                    case 'date':
+                    default:
+                        return new Date(a.startDate) - new Date(b.startDate);
+                }
+            });
+        }
+
+        // Modal Functions
+        function openAddEventModal() {
+            editingEventId = null;
+            document.getElementById('modalTitle').textContent = 'Add New Event';
+            document.getElementById('eventForm').reset();
+            
+            // Set default date to tomorrow
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('startDate').value = tomorrow.toISOString().split('T')[0];
+            
+            document.getElementById('eventModal').classList.add('active');
+            document.getElementById('eventName').focus();
+        }
+
+        function editEvent(id) {
+            const event = events.find(e => e.id === id);
+            if (!event) return;
+            
+            editingEventId = id;
+            document.getElementById('modalTitle').textContent = 'Edit Event';
+            
+            // Populate form
+            document.getElementById('eventName').value = event.name || '';
+            document.getElementById('eventCategory').value = event.category || '';
+            document.getElementById('eventType').value = event.type || '';
+            document.getElementById('eventFormat').value = event.format || '';
+            document.getElementById('startDate').value = event.startDate || '';
+            document.getElementById('endDate').value = event.endDate || '';
+            document.getElementById('eventLocation').value = event.location || '';
+            document.getElementById('eventUrl').value = event.url || '';
+            document.getElementById('eventCost').value = event.cost || 'Free';
+            document.getElementById('registrationDeadline').value = event.registrationDeadline || '';
+            document.getElementById('eventDescription').value = event.description || '';
+            document.getElementById('contentStatus').value = event.contentStatus || 'Not Planned';
+            document.getElementById('eventTags').value = event.tags?.join(', ') || '';
+            document.getElementById('contentIdeas').value = event.contentIdeas || '';
+            document.getElementById('eventNotes').value = event.notes || '';
+            
+            document.getElementById('eventModal').classList.add('active');
+            document.getElementById('eventName').focus();
+        }
+
+        function closeModal() {
+            document.getElementById('eventModal').classList.remove('active');
+            editingEventId = null;
+        }
+
+        function saveEvent() {
+            const form = document.getElementById('eventForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            const eventData = {
+                name: document.getElementById('eventName').value.trim(),
+                category: document.getElementById('eventCategory').value,
+                type: document.getElementById('eventType').value,
+                format: document.getElementById('eventFormat').value,
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value,
+                location: document.getElementById('eventLocation').value.trim(),
+                url: document.getElementById('eventUrl').value.trim(),
+                cost: document.getElementById('eventCost').value,
+                registrationDeadline: document.getElementById('registrationDeadline').value,
+                description: document.getElementById('eventDescription').value.trim(),
+                contentStatus: document.getElementById('contentStatus').value,
+                contentIdeas: document.getElementById('contentIdeas').value.trim(),
+                tags: document.getElementById('eventTags').value.split(',').map(t => t.trim()).filter(t => t),
+                notes: document.getElementById('eventNotes').value.trim()
+            };
+            
+            if (editingEventId) {
+                // Update existing event
+                const index = events.findIndex(e => e.id === editingEventId);
+                if (index !== -1) {
+                    events[index] = { ...events[index], ...eventData };
+                }
+            } else {
+                // Create new event
+                const newEvent = {
+                    id: generateId(),
+                    ...eventData,
+                    dateAdded: new Date().toISOString().split('T')[0],
+                    isBookmarked: false
+                };
+                events.push(newEvent);
+            }
+            
+            saveEvents();
+            applyFilters();
+            closeModal();
+            
+            // Show success message
+            showSuccessMessage(editingEventId ? 'Event updated successfully!' : 'Event added successfully!');
+        }
+
+        function deleteEvent(id) {
+            if (!confirm('Are you sure you want to delete this event?')) return;
+            
+            events = events.filter(e => e.id !== id);
+            saveEvents();
+            applyFilters();
+            showSuccessMessage('Event deleted successfully!');
+        }
+
+        // View Switching
+        function switchView(view) {
+            currentView = view;
+            
+            const gridBtn = document.getElementById('gridViewBtn');
+            const calendarBtn = document.getElementById('calendarViewBtn');
+            const gridView = document.getElementById('eventsGrid');
+            const calendarView = document.getElementById('calendarView');
+            
+            if (view === 'grid') {
+                gridBtn.classList.add('active');
+                calendarBtn.classList.remove('active');
+                gridView.style.display = 'grid';
+                calendarView.classList.remove('active');
+            } else {
+                gridBtn.classList.remove('active');
+                calendarBtn.classList.add('active');
+                gridView.style.display = 'none';
+                calendarView.classList.add('active');
+                renderCalendar();
+            }
+        }
+
+        // Calendar Functions
+        function renderCalendar() {
+            const calendarGrid = document.getElementById('calendarGrid');
+            const currentMonth = document.getElementById('currentMonth');
+            
+            const monthNames = ["January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"];
+            
+            currentMonth.textContent = `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+            
+            // Simple calendar implementation
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            let calendarHTML = '<div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 1rem; margin-top: 1rem;">';
+            
+            // Day headers
+            const dayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            dayHeaders.forEach(day => {
+                calendarHTML += `<div style="text-align: center; font-weight: bold; color: var(--accent); padding: 0.5rem;">${day}</div>`;
+            });
+            
+            // Empty cells for first week
+            for (let i = 0; i < firstDay; i++) {
+                calendarHTML += '<div></div>';
+            }
+            
+            // Days with events
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayEvents = filteredEvents.filter(event => event.startDate === dateStr);
+                
+                calendarHTML += `
+                    <div style="border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem; min-height: 80px; background: var(--bg-tertiary);">
+                        <div style="font-weight: bold; margin-bottom: 0.25rem;">${day}</div>
+                        ${dayEvents.map(event => `
+                            <div style="font-size: 0.75rem; background: var(--accent); color: var(--bg-primary); padding: 0.25rem; border-radius: 3px; margin-bottom: 0.25rem; cursor: pointer;" onclick="editEvent('${event.id}')">
+                                ${event.name.length > 15 ? event.name.substring(0, 12) + '...' : event.name}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+            
+            calendarHTML += '</div>';
+            calendarGrid.innerHTML = calendarHTML;
+        }
+
+        function previousMonth() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        }
+
+        // Statistics
+        function showStats() {
+            const totalEvents = events.length;
+            const upcomingEvents = events.filter(e => new Date(e.startDate) > new Date()).length;
+            const categoryCounts = events.reduce((acc, event) => {
+                acc[event.category] = (acc[event.category] || 0) + 1;
+                return acc;
+            }, {});
+            const contentPlanned = events.filter(e => e.contentStatus !== 'Not Planned').length;
+            const freeEvents = events.filter(e => e.cost === 'Free').length;
+            
+            const statsHTML = `
+                <div class="stat-card">
+                    <span class="stat-number">${totalEvents}</span>
+                    <div class="stat-label">Total Events</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">${upcomingEvents}</span>
+                    <div class="stat-label">Upcoming Events</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">${contentPlanned}</span>
+                    <div class="stat-label">Content Planned</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">${freeEvents}</span>
+                    <div class="stat-label">Free Events</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">${Object.keys(categoryCounts).length}</span>
+                    <div class="stat-label">Categories</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">${Math.round((contentPlanned / totalEvents) * 100) || 0}%</span>
+                    <div class="stat-label">Content Coverage</div>
+                </div>
+            `;
+            
+            document.getElementById('statsGrid').innerHTML = statsHTML;
+            document.getElementById('statsModal').classList.add('active');
+        }
+
+        function closeStatsModal() {
+            document.getElementById('statsModal').classList.remove('active');
+        }
+
+        // Export functionality
+        function exportEvents() {
+            const dataStr = JSON.stringify(filteredEvents, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `cyber-events-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            showSuccessMessage('Events exported successfully!');
+        }
+
+        // Clear all filters
+        function clearAllFilters() {
+            filters = {
+                category: 'all',
+                type: 'all',
+                format: 'all',
+                cost: 'all',
+                search: ''
+            };
+            
+            // Reset UI
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.getAttribute('data-category') === 'all' || 
+                    tab.getAttribute('data-type') === 'all' ||
+                    tab.getAttribute('data-format') === 'all' ||
+                    tab.getAttribute('data-cost') === 'all') {
+                    tab.classList.add('active');
+                }
+            });
+            
+            document.getElementById('searchInput').value = '';
+            applyFilters();
+            showSuccessMessage('Filters cleared!');
+        }
+
+        // Success message
+        function showSuccessMessage(message) {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success-message';
+            successDiv.textContent = message;
+            successDiv.style.position = 'fixed';
+            successDiv.style.top = '20px';
+            successDiv.style.right = '20px';
+            successDiv.style.zIndex = '1001';
+            successDiv.style.borderRadius = '8px';
+            successDiv.style.boxShadow = '0 4px 12px var(--shadow)';
+            
+            document.body.appendChild(successDiv);
+            
+            setTimeout(() => {
+                successDiv.style.opacity = '0';
+                successDiv.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (successDiv.parentNode) {
+                        successDiv.parentNode.removeChild(successDiv);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Form validation setup
+        function setupFormValidation() {
+            const form = document.getElementById('eventForm');
+            const inputs = form.querySelectorAll('input[required], select[required]');
+            
+            inputs.forEach(input => {
+                input.addEventListener('blur', validateField);
+                input.addEventListener('input', clearFieldError);
+            });
+        }
+
+        function validateField(e) {
+            const field = e.target;
+            if (field.checkValidity()) {
+                field.style.borderColor = '';
+            } else {
+                field.style.borderColor = 'var(--danger)';
+            }
+        }
+
+        function clearFieldError(e) {
+            e.target.style.borderColor = '';
+        }
+
+        // Update filters from URL (for future enhancement)
+        function updateFiltersFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('category')) {
+                filters.category = params.get('category');
+            }
+            // Apply filters if any were set
+        }
+
+        // Auto-save draft (for future enhancement)
+        function autosaveDraft() {
+            const formData = new FormData(document.getElementById('eventForm'));
+            const draft = Object.fromEntries(formData);
+            localStorage.setItem('eventDraft', JSON.stringify(draft));
+        }
+
+        // Initialize tooltips and help text (for future enhancement)
+        function initializeHelp() {
+            // Could add tooltips, help text, etc.
+        }
+
+        // Service Worker registration for offline functionality (future)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                // Register service worker when ready
+            });
+        }
+    </script>
+</body>
+</html>
